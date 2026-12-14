@@ -1,12 +1,13 @@
-![prism-code: illustrative local UOR Foundation PNG, not approved project artwork](assets/readme-banner-PLACEHOLDER.png)
-
-*Illustrative Foundation placeholder pending brand review.*
+<picture>
+  <source srcset="assets/readme-banner.webp" type="image/webp">
+  <img src="assets/readme-banner.png" alt="prism-code: Dataflow policy, UOR Foundation" width="100%">
+</picture>
 
 # dataflow-policy
 
-**This repository contains dataflow-policy, a model-driven Prism application for checking dataflow scripts against declared memory and privacy policies.** Its model exists, but its CLI and published Pages artifacts are not yet established in the README's development status.
+**dataflow-policy checks whether declared dataflows satisfy memory limits and encryption-routing rules.** This repository contains the Prism application, its LexLean model, and the verification gates for the generated command-line program and browser view. It is not the general-purpose npm prism-code SDK, nor a guarantee that an external pipeline actually encrypts or stays within its runtime memory budget.
 
-[Development status](#status) · [Capabilities](#what-it-does) · [Command line](#command-line) · [Repository layout](#repository-layout) · [Codespaces](#open-in-a-codespace) · [Toolchain](#toolchain)
+[Development status](#status) · [Evaluate the checker](#evaluate-the-checker) · [Capabilities](#what-it-does) · [Command line](#command-line) · [Repository layout](#repository-layout) · [Codespaces](#open-in-a-codespace) · [Toolchain](#toolchain)
 
 [![Status: development](https://img.shields.io/badge/status-development-718096)](#status) [![MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT)
 
@@ -20,9 +21,9 @@ written by hand outside the model.
 
 ## Status
 
-Development, version 0.1.0. The authoritative model is committed; the SDK
-binding, generated artifacts, CLI, and Pages deployment are not yet in place.
-The work is tracked in the dataflow-policy GitHub project and its milestones.
+Development, model-declared version 0.1.0. The authoritative model and immutable SDK binding are committed. The existing main revision `5ed6fd5` passed [bootstrap acceptance on AMD64 and ARM64](https://github.com/UOR-Foundation/prism-code/actions/runs/45465494932), which includes SDK-generated CLI and browser verification. This is historical source/build evidence, not a fresh acceptance result for this README, a published binary release, or proof of a live Pages deployment. The current repository is prism-code; the application and model-declared URLs still use dataflow-policy. The [Pages workflow](.github/workflows/publish-pages.yml) targets publication after bootstrap; no live endpoint was exercised in this revision.
+
+The work is tracked in the dataflow-policy GitHub project and its milestones. The dependency proposal [#78](https://github.com/UOR-Foundation/prism-code/pull/78) must be requalified against the newer serde_json advisories; a historical green run is not current security acceptance.
 
 The model is LexLean language 1.2 notation, built with LexLean v0.4 and locked
 in `lexlean.lock` (`lexlean/lock/2`). Its product identifiers (`dataflow-policy`, the
@@ -33,6 +34,17 @@ and `lake-manifest.json`), the `prism.arch` label-word entries and the module
 titles bound to them ("Prism-code system model" and the like) are pinned by
 `lexlean.lock` and change only through a `lexlean lock` run. They are internal
 and are not product identifiers: `prism-code` names only the npm SDK package.
+
+## Evaluate the checker
+
+Open the repository's [local devcontainer configuration](.devcontainer/devcontainer.json) with a supported Git, Docker and devcontainer setup. The exact SDK image is selected by [prismpm.lock](prismpm.lock). From inside that environment, use the repository's documented recipes:
+
+```sh
+just build
+just vv
+```
+
+The build runs PrismPM check, build and verify. The complete gate adds the repository model, formatting, lint, workspace tests, feature compilation, scenarios and dependency checks; see [Justfile](Justfile). The generated CLI lives under the build's `cli/bin/<host target>/dataflow-policy` directory. Once that binary is available on PATH, the examples below exercise accepted and rejected declarations with expected exit codes 0 and 1 respectively. The declaration checker does not execute the external dataflow. A source checkout alone is not a prebuilt install, and these commands have not been replayed for this README.
 
 ## What it does
 
@@ -153,10 +165,9 @@ sources. They fail, rather than skip, when no program has been built.
 
 ## Open in a codespace
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/UOR-Foundation/dataflow-policy?quickstart=1&devcontainer_path=.devcontainer%2Fcodespaces%2Fdevcontainer.json)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/UOR-Foundation/prism-code?quickstart=1&devcontainer_path=.devcontainer%2Fcodespaces%2Fdevcontainer.json)
 
-The badge opens a codespace on the digest-pinned SDK image with Docker, Lean and
-Rust ready; nothing is installed on your machine. Its configuration is
+The configured Codespaces entrypoint is intended to open the digest-pinned SDK image with Docker, Lean and Rust ready; nothing is installed on your machine. Its configuration is
 [`.devcontainer/codespaces/devcontainer.json`](.devcontainer/codespaces/devcontainer.json),
 separate from the local [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json),
 which is template policy bound by `template.lock` and stays as it is. The
@@ -171,9 +182,7 @@ use the [template's try page](https://uor-foundation.github.io/template/).
 ## Toolchain
 
 dataflow-policy is built with LexLean and the PrismPM SDK, used only through the
-digest-pinned SDK image in `prismpm.lock`. That lock and `template.lock` are
-written when the repository binds a public PrismPM SDK release; until then
-`just vv` and the bootstrap workflow cannot pass. See
+digest-pinned SDK image in `prismpm.lock`. Both that SDK lock and `template.lock` are present on the inspected source revision. Use the full repository gate; do not substitute a host toolchain, floating tag, or older green run for current qualification. See
 [TEMPLATE-CONTRACT.md](TEMPLATE-CONTRACT.md), [AGENTS.md](AGENTS.md), and
 [VERIFICATION.md](VERIFICATION.md).
 
